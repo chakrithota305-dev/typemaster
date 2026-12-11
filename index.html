@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TypeMaster - Typing Academy</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 18px;
+  background: #101225;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 750px;
+  margin: auto;
+}
+
+header { text-align: center; }
+
+h1 {
+  color: #a78bfa;
+  font-size: 36px;
+}
+
+header p { color: #aaa; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 10px;
+  margin: 25px 0;
+}
+
+.card, .game {
+  background: #202542;
+  border: 1px solid #353b61;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.card { text-align: center; }
+
+.card strong {
+  display: block;
+  color: #38d9ff;
+  font-size: 25px;
+  margin-top: 8px;
+}
+
+.game { margin-top: 20px; }
+
+#passage {
+  background: #11162c;
+  padding: 18px;
+  border-radius: 10px;
+  font-size: 19px;
+  line-height: 2;
+}
+
+.correct { color: #4ade80; }
+.wrong { color: #fb7185; background: #542338; }
+
+textarea {
+  width: 100%;
+  height: 120px;
+  margin-top: 15px;
+  padding: 14px;
+  background: #11162c;
+  color: white;
+  border: 2px solid #8b5cf6;
+  border-radius: 10px;
+  font-size: 17px;
+}
+
+button {
+  background: #8b5cf6;
+  color: white;
+  border: none;
+  padding: 13px 20px;
+  margin: 8px 5px 0 0;
+  border-radius: 9px;
+  font-size: 15px;
+}
+
+#result {
+  color: #4ade80;
+  text-align: center;
+}
+
+footer {
+  text-align: center;
+  color: #888;
+  margin-top: 35px;
+}
+
+@media(max-width:400px) {
+  body { padding: 10px; }
+  .card { padding: 10px 4px; font-size: 12px; }
+  .card strong { font-size: 20px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <h1>⌨ TypeMaster</h1>
+  <p>LEVEL UP YOUR TYPING SKILLS!</p>
+  <h3 id="level">🏆 Level 1 - Beginner</h3>
+  <h3>⭐ XP: <span id="xp">0</span></h3>
+</header>
+
+<div class="stats">
+  <div class="card">Speed<strong id="wpm">0</strong>WPM</div>
+  <div class="card">Accuracy<strong id="accuracy">100%</strong></div>
+  <div class="card">Time<strong id="time">0</strong> sec</div>
+</div>
+
+<div class="game">
+  <h2>🎯 Typing Challenge</h2>
+  <p>Type the passage below as quickly and accurately as possible.</p>
+
+  <div id="passage"></div>
+
+  <textarea id="typing"
+    placeholder="Press Start and type here..."
+    disabled></textarea>
+
+  <button id="start">▶ Start Game</button>
+  <button id="restart">↻ Restart</button>
+
+  <h3 id="result"></h3>
+</div>
+
+<footer>
+  <p>TypeMaster © 2026</p>
+  <p>Practice Daily. Become A Master!</p>
+</footer>
+
+</div>
+
+<script>
+const passages = [
+"Practice every day to improve your typing speed and accuracy.",
+"Learning requires patience and regular practice.",
+"Technology makes our lives easier and more interesting.",
+"Success comes from dedication discipline and hard work."
+];
+
+let target = "";
+let started = false;
+let startTime = 0;
+let timer;
+let xp = 0;
+
+const input = document.getElementById("typing");
+const passage = document.getElementById("passage");
+
+function newGame() {
+  clearInterval(timer);
+  started = false;
+  input.disabled = true;
+  input.value = "";
+
+  document.getElementById("time").textContent = 0;
+  document.getElementById("wpm").textContent = 0;
+  document.getElementById("accuracy").textContent = "100%";
+  document.getElementById("result").textContent = "";
+
+  target = passages[Math.floor(Math.random()*passages.length)];
+
+  passage.innerHTML = "";
+
+  [...target].forEach(char => {
+    const span = document.createElement("span");
+    span.textContent = char;
+    passage.appendChild(span);
+  });
+}
+
+document.getElementById("start").onclick = () => {
+  newGame();
+  started = true;
+  input.disabled = false;
+  input.focus();
+
+  startTime = Date.now();
+
+  timer = setInterval(() => {
+    let seconds = Math.floor((Date.now()-startTime)/1000);
+    document.getElementById("time").textContent = seconds;
+  }, 250);
+};
+
+document.getElementById("restart").onclick = newGame;
+
+input.addEventListener("input", () => {
+  if (!started) return;
+
+  const typed = input.value;
+  const spans = passage.querySelectorAll("span");
+  let correct = 0;
+
+  spans.forEach((span,i) => {
+    span.className = "";
+
+    if(i < typed.length) {
+      if(typed[i] === target[i]) {
+        span.className = "correct";
+        correct++;
+      } else {
+        span.className = "wrong";
+      }
+    }
+  });
+
+  const accuracy = typed.length
+    ? Math.round(correct/typed.length*100) : 100;
+
+  const minutes = (Date.now()-startTime)/60000;
+  const wpm = minutes > 0
+    ? Math.round(correct/5/minutes) : 0;
+
+  document.getElementById("accuracy").textContent =
+    accuracy + "%";
+
+  document.getElementById("wpm").textContent = wpm;
+
+  if(typed === target) {
+    clearInterval(timer);
+    started = false;
+    input.disabled = true;
+
+    const earned = Math.max(10,wpm);
+    xp += earned;
+
+    document.getElementById("xp").textContent = xp;
+
+    let level = Math.floor(xp/100)+1;
+
+    document.getElementById("level").textContent =
+      "🏆 Level " + level;
+
+    document.getElementById("result").textContent =
+      "🎉 Completed! You earned " + earned + " XP!";
+  }
+});
+
+newGame();
+</script>
+</body>
+</html>
