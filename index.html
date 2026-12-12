@@ -143,7 +143,6 @@ function tone(freq,duration,type='square',volume=.045,slide=0){
 }
 function playShoot(){tone(155,.085,'sawtooth',.055,-75);tone(720,.035,'square',.018,-360);}
 function playHit(){tone(260,.075,'triangle',.04,-100);}
-function playEnemyShot(){tone(105,.13,'sawtooth',.04,-45);}
 function playHurt(){tone(85,.22,'sawtooth',.065,-35);}
 function playKill(){tone(520,.11,'triangle',.05,180);setTimeout(()=>tone(780,.16,'triangle',.045,220),85);}
 
@@ -209,10 +208,6 @@ let lockedTarget=null;
 let bullets=[];
 let muzzleFlashes=[];
 
-
-let bullets=[];
-let muzzleFlashes=[];
-
 function fireLetterShot(target){
  if(!target || !target.group.parent) return;
  const start=new THREE.Vector3();
@@ -245,7 +240,7 @@ function damageEnemy(target){
 function playerHit(){
  if(gameOver)return;
  hp=Math.max(0,hp-8);
- updateUI();playHurt();showMessage('UNDER FIRE! -8 HEALTH');
+ updateUI();playHurt();showMessage('ZOMBIE BITE! -8 HEALTH');
  if(hp<=0){
   gameOver=true;ui.message.textContent='MISSION FAILED';
   document.getElementById('overlay').style.display='flex';
